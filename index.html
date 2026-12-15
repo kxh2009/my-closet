@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>我的衣橱 · My Closet</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="phone">
+    <!-- 顶部栏 -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <h1 id="pageTitle">我的衣柜</h1>
+        <span class="sub" id="wardrobeCount">衣柜 0 · 心愿单 0</span>
+      </div>
+      <button class="btn-add-top" id="btnAddTop" title="添加宝贝">＋ 添加宝贝</button>
+    </header>
+
+    <!-- 统计卡片 -->
+    <section class="stats-card" id="statsCard">
+      <div class="stats-row">
+        <div class="stat">
+          <span class="stat-label">衣柜市值</span>
+          <span class="stat-value" id="statTotal">¥0.00</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">浮动盈亏</span>
+          <span class="stat-value" id="statProfit">¥0.00</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">收益率</span>
+          <span class="stat-value" id="statRate">0.0%</span>
+        </div>
+      </div>
+      <div class="chart-wrap">
+        <svg id="trendChart" viewBox="0 0 300 60" preserveAspectRatio="none"></svg>
+      </div>
+    </section>
+
+    <!-- 主内容区 -->
+    <main class="content" id="content">
+      <!-- 衣柜视图（JS 渲染） -->
+      <section id="viewCloset"></section>
+      <!-- 列表视图 -->
+      <section id="viewList" class="hidden">
+        <div class="toolbar">
+          <input type="search" id="searchInput" placeholder="搜索款式 / 品牌 / 备注" />
+        </div>
+        <div class="chips" id="filterChips"></div>
+        <div class="grid" id="listGrid"></div>
+      </section>
+      <!-- 行情视图 -->
+      <section id="viewStats" class="hidden"></section>
+      <!-- 心愿单视图 -->
+      <section id="viewWish" class="hidden"></section>
+      <!-- 我的视图 -->
+      <section id="viewMe" class="hidden"></section>
+    </main>
+
+    <!-- 底部导航 -->
+    <nav class="tabbar">
+      <button class="tab" data-tab="closet"><span class="tab-ico">🗄️</span><span>衣柜</span></button>
+      <button class="tab" data-tab="stats"><span class="tab-ico">📈</span><span>行情</span></button>
+      <button class="tab tab-center" id="btnFab" title="添加宝贝"><span class="fab">＋</span></button>
+      <button class="tab" data-tab="wish"><span class="tab-ico">🎀</span><span>心愿单</span></button>
+      <button class="tab" data-tab="me"><span class="tab-ico">👤</span><span>我的</span></button>
+    </nav>
+
+    <!-- 添加 / 编辑弹窗 -->
+    <div class="modal hidden" id="itemModal">
+      <div class="modal-mask" data-close></div>
+      <div class="modal-panel">
+        <h2 id="modalTitle">添加宝贝</h2>
+        <form id="itemForm">
+          <input type="hidden" id="fId" />
+          <label class="field">
+            <span>款式名称 *</span>
+            <input type="text" id="fName" required maxlength="30" placeholder="例如：粉雾甜心 OP" />
+          </label>
+          <label class="field">
+            <span>分类</span>
+            <select id="fCategory">
+              <option value="dress">裙子（挂衣杆）</option>
+              <option value="shoe">鞋包（鞋盒）</option>
+              <option value="accessory">配饰（格子）</option>
+              <option value="jk">JK / 制服</option>
+              <option value="other">其他</option>
+            </select>
+          </label>
+          <div class="field-row">
+            <label class="field">
+              <span>购入价</span>
+              <input type="number" id="fBought" min="0" step="0.01" placeholder="0.00" />
+            </label>
+            <label class="field">
+              <span>当前估值</span>
+              <input type="number" id="fCurrent" min="0" step="0.01" placeholder="0.00" />
+            </label>
+          </div>
+          <label class="field">
+            <span>品牌 / 系列</span>
+            <input type="text" id="fBrand" maxlength="30" placeholder="选填" />
+          </label>
+          <label class="field">
+            <span>图片链接（选填）</span>
+            <input type="url" id="fImage" placeholder="留空则用默认占位" />
+          </label>
+          <label class="field">
+            <span>备注</span>
+            <textarea id="fNote" rows="2" maxlength="120" placeholder="尺码、尾款、状态……"></textarea>
+          </label>
+          <label class="field check">
+            <input type="checkbox" id="fWish" /> <span>加入心愿单（还没入手）</span>
+          </label>
+          <div class="modal-actions">
+            <button type="button" class="btn-ghost" data-close>取消</button>
+            <button type="submit" class="btn-primary">保存</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- 宝贝详情弹窗 -->
+    <div class="modal hidden" id="detailModal">
+      <div class="modal-mask" data-close-detail></div>
+      <div class="modal-panel" id="detailPanel"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
