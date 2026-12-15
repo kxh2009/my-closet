@@ -1,138 +1,918 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>我的衣橱 · My Closet</title>
-  <link rel="stylesheet" href="style.css" />
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>我的衣柜 · Closet</title>
+<style>
+:root{
+  --bg:#f7efe6;
+  --cream:#fffaf3;
+  --wood-1:#c08d5c;
+  --wood-2:#a4733f;
+  --wood-3:#815430;
+  --wood-4:#6a4425;
+  --pink:#f0a3ba;
+  --pink-2:#e888a4;
+  --ink:#4a3627;
+  --ink-2:#8d7460;
+  --line:#efe0d0;
+  --up:#c9524f;
+  --down:#4f8a63;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:#ded0c0;
+  color:var(--ink);
+  display:flex;justify-content:center;
+  min-height:100vh;
+}
+.phone{
+  width:100%;max-width:430px;height:100vh;
+  background:var(--bg);
+  position:relative;display:flex;flex-direction:column;
+  box-shadow:0 0 60px rgba(90,60,35,.22);
+  overflow:hidden;
+}
+.scroll{flex:1;overflow-y:auto;padding-bottom:86px;-webkit-overflow-scrolling:touch}
+.scroll::-webkit-scrollbar{width:0}
+
+/* ===== 顶部标题 ===== */
+.appbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:13px 18px 4px;
+}
+.appbar h1{font-size:17px;font-weight:600;letter-spacing:.5px}
+.appbar .ico{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--ink-2);font-size:15px}
+
+/* ===== 分栏 tab 行 ===== */
+.tabrow{
+  display:flex;align-items:flex-end;gap:18px;
+  padding:4px 18px 0;
+  border-bottom:1px solid var(--line);
+  position:relative;
+}
+.tabrow .t{
+  position:relative;
+  font-size:13px;color:var(--ink-2);
+  padding:4px 0 10px;
+  background:none;border:none;font-family:inherit;cursor:pointer;
+}
+.tabrow .t .n{font-size:10px;margin-left:2px;color:#b9a594}
+.tabrow .t.on{color:var(--ink);font-weight:600}
+.tabrow .t.on::after{
+  content:"";position:absolute;left:50%;transform:translateX(-50%);
+  bottom:-1px;width:22px;height:2.5px;border-radius:2px;background:var(--pink-2);
+}
+.tabrow .spacer{flex:1}
+
+/* ===== 工具行：衣柜/列表 + 添加 ===== */
+.toolrow{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 18px 8px;
+}
+.seg{
+  display:flex;background:#efe3d6;border-radius:9px;padding:2px;
+}
+.seg button{
+  border:none;background:none;font-family:inherit;
+  font-size:12px;color:var(--ink-2);
+  padding:5px 14px;border-radius:7px;cursor:pointer;
+}
+.seg button.on{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(120,85,55,.15)}
+.btn-add{
+  border:none;font-family:inherit;cursor:pointer;
+  background:linear-gradient(180deg,#f6b2c6,#eb92ac);
+  color:#fff;font-size:12.5px;font-weight:600;
+  padding:8px 15px;border-radius:9px;
+  box-shadow:0 3px 8px rgba(232,136,164,.42);
+}
+
+/* ===== 市值卡片 ===== */
+.value-card{
+  margin:0 18px 10px;
+  background:linear-gradient(150deg,#fffdfa,#fdf6ee);
+  border-radius:16px;
+  padding:12px 15px 8px;
+  box-shadow:0 4px 16px rgba(150,110,75,.13);
+  display:flex;align-items:flex-start;justify-content:space-between;
+  position:relative;overflow:hidden;
+}
+.value-card .left{display:flex;flex-direction:column;gap:3px;z-index:1}
+.value-card .lbl{font-size:11px;color:var(--ink-2);display:flex;align-items:center;gap:5px}
+.value-card .num{font-size:23px;font-weight:700;letter-spacing:-.5px;line-height:1.12}
+.value-card .chg{font-size:11px;display:flex;align-items:center;gap:4px}
+.value-card .right{display:flex;flex-direction:column;align-items:flex-end;gap:4px;z-index:1}
+.value-card .pnl{font-size:11px;color:var(--ink-2)}
+.value-card .pnl b{font-size:13px;font-weight:600}
+.spark{width:108px;height:38px}
+.up{color:var(--up)}
+.down{color:var(--down)}
+
+/* ===== 衣柜主体 ===== */
+.cabinet{
+  margin:0 14px 12px;
+  border-radius:14px;
+  background:linear-gradient(180deg,#8d5f38,#7a4f2d);
+  padding:8px;
+  box-shadow:0 10px 26px rgba(110,70,40,.32),inset 0 1px 0 rgba(255,255,255,.22);
+}
+.cabinet-inner{
+  border-radius:9px;
+  background:
+    repeating-linear-gradient(92deg,rgba(70,40,18,.055) 0 1px,transparent 1px 7px),
+    repeating-linear-gradient(88deg,rgba(255,255,255,.045) 0 1px,transparent 1px 19px),
+    linear-gradient(180deg,#c4915f 0%,#b8834f 40%,#a8763f 72%,#96652f 100%);
+  padding:7px 7px 7px;
+  position:relative;
+  box-shadow:inset 0 14px 26px rgba(70,40,15,.34),inset 0 -10px 20px rgba(60,35,12,.26);
+  overflow:hidden;
+}
+
+/* 挂杆 */
+.rod-wrap{position:relative;height:16px;margin-bottom:2px}
+.rod{
+  position:absolute;left:2px;right:2px;top:4px;height:7px;border-radius:5px;
+  background:linear-gradient(180deg,#e6cba4 0%,#c9a273 30%,#8f6738 70%,#6f4a26 100%);
+  box-shadow:0 3px 5px rgba(60,35,12,.4),inset 0 1px 0 rgba(255,255,255,.55);
+}
+.rod::before,.rod::after{
+  content:"";position:absolute;top:-3px;width:5px;height:13px;border-radius:3px;
+  background:linear-gradient(180deg,#a97f4d,#6f4a26);
+}
+.rod::before{left:-3px}
+.rod::after{right:-3px}
+
+/* 挂衣区 */
+.rail{
+  display:flex;gap:6px;justify-content:center;
+  padding:0 2px 6px;
+  min-height:148px;
+  align-items:flex-start;
+}
+.hanger{
+  flex:0 0 31%;max-width:31%;
+  display:flex;flex-direction:column;align-items:center;
+  cursor:pointer;
+  transition:transform .18s ease;
+  position:relative;
+}
+.hanger:active{transform:scale(.97)}
+.hook{
+  width:11px;height:11px;border:2px solid #cfae86;border-bottom:none;
+  border-radius:6px 6px 0 0;margin-bottom:-2px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.3);
+}
+.dress{
+  width:100%;height:104px;
+  display:flex;align-items:flex-end;justify-content:center;
+  filter:drop-shadow(0 5px 7px rgba(50,28,10,.5));
+}
+.dress img{height:100%;width:auto;max-width:100%;object-fit:contain;display:block}
+.dress .ph{font-size:34px;opacity:.55;margin-bottom:14px}
+/* 吊牌 */
+.tag{
+  width:100%;margin-top:-8px;
+  background:linear-gradient(180deg,#fffdf9,#f8efe3);
+  border-radius:5px;
+  padding:4px 5px 5px;
+  text-align:left;
+  box-shadow:0 3px 7px rgba(50,28,10,.4);
+  position:relative;
+}
+.tag::before{
+  content:"";position:absolute;top:-4px;left:50%;transform:translateX(-50%);
+  width:7px;height:7px;border-radius:50%;
+  background:#d9c3a4;box-shadow:inset 0 1px 1px rgba(0,0,0,.18);
+}
+.tag .nm{
+  display:block;font-size:9.5px;font-weight:600;line-height:1.2;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.tag .p{
+  display:flex;justify-content:space-between;align-items:baseline;
+  margin-top:2px;
+}
+.tag .p b{font-size:10px;font-weight:700}
+.tag .p em{font-size:8.5px;font-style:normal;font-weight:600}
+.tag .br{
+  display:block;font-size:8px;color:#a8927e;margin-top:1px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+
+/* 空区域文案 */
+.rail-empty{
+  width:100%;text-align:center;color:#f0ddc6;font-size:12px;
+  padding:54px 0;opacity:.85;
+}
+
+/* ===== 鞋盒区 ===== */
+.zone-title{
+  display:block;color:#f4e3ce;font-size:9.5px;letter-spacing:2px;
+  margin:6px 2px 5px;opacity:.72;
+}
+.boxes{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.box{
+  border:none;font-family:inherit;cursor:pointer;
+  background:linear-gradient(180deg,#cfa170,#ad7b47 55%,#91612f);
+  border-radius:5px;
+  padding:11px 4px 9px;
+  color:#fdf3e2;font-size:9.5px;
+  box-shadow:0 2px 5px rgba(60,35,12,.35),inset 0 1px 0 rgba(255,255,255,.32),inset 0 -3px 6px rgba(60,35,12,.25);
+  position:relative;
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+}
+.box::after{
+  content:"";position:absolute;top:5px;left:50%;transform:translateX(-50%);
+  width:22px;height:2px;border-radius:2px;background:rgba(90,55,25,.45);
+}
+.box .cnt{font-size:9px;opacity:.8}
+.box.open{background:linear-gradient(180deg,#d8ac7c,#b8854f 55%,#9b6a35)}
+.box-drawer{
+  grid-column:1/-1;
+  display:flex;flex-wrap:wrap;gap:6px;
+  padding:2px 0 4px;
+}
+.box-drawer .mini{
+  flex:0 0 31%;max-width:31%;cursor:pointer;
+}
+
+/* ===== 拱形展示格 ===== */
+.niches{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:2px}
+.niche{
+  position:relative;
+  height:58px;min-height:0;
+  border-radius:50% 50% 5px 5px / 28px 28px 5px 5px;
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(120,170,140,.22),transparent 62%),
+    linear-gradient(180deg,#31513d,#1f3327 70%,#182619);
+  box-shadow:0 0 0 2.5px #7d5330,inset 0 8px 16px rgba(0,0,0,.62);
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
+  padding:6px 3px 6px;
+  overflow:hidden;
+}
+.niche .in{
+  font-size:8.5px;color:#cfe3d4;text-align:center;line-height:1.35;
+  max-height:44px;overflow:hidden;
+}
+.niche .em{font-size:15px;opacity:.5;margin-bottom:16px}
+.niche.empty::after{
+  content:"空";position:absolute;bottom:7px;left:0;right:0;text-align:center;
+  font-size:8.5px;color:rgba(200,225,205,.32);
+}
+
+/* 底部小分类 */
+.catfoot{
+  display:flex;justify-content:center;gap:8px;margin:0 14px 4px;
+}
+.catfoot .c{
+  border:none;font-family:inherit;cursor:pointer;
+  background:#fff;color:var(--ink-2);
+  font-size:11px;padding:7px 15px;border-radius:20px;
+  box-shadow:0 2px 7px rgba(150,110,75,.13);
+}
+
+/* ===== 列表视图 ===== */
+.listview{padding:0 16px 20px}
+.searchbar{
+  display:flex;align-items:center;gap:8px;
+  background:#fff;border-radius:11px;padding:9px 13px;
+  box-shadow:0 2px 8px rgba(150,110,75,.1);
+  margin-bottom:11px;
+}
+.searchbar input{border:none;outline:none;flex:1;font-family:inherit;font-size:13px;background:none;color:var(--ink)}
+.chips{display:flex;gap:7px;overflow-x:auto;padding-bottom:2px;margin-bottom:12px}
+.chips::-webkit-scrollbar{display:none}
+.chip{
+  border:none;font-family:inherit;cursor:pointer;white-space:nowrap;
+  background:#fff;color:var(--ink-2);font-size:11.5px;
+  padding:6px 13px;border-radius:20px;
+  box-shadow:0 1px 4px rgba(150,110,75,.1);
+}
+.chip.on{background:var(--pink-2);color:#fff;font-weight:600}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.card{
+  background:#fff;border-radius:13px;overflow:hidden;cursor:pointer;
+  box-shadow:0 3px 12px rgba(150,110,75,.13);
+}
+.card .cover{
+  height:124px;background:linear-gradient(160deg,#fdf3ea,#f7e7d8);
+  display:flex;align-items:center;justify-content:center;
+}
+.card .cover img{max-width:88%;max-height:88%;object-fit:contain}
+.card .cover span{font-size:30px;opacity:.4}
+.card .body{padding:9px 11px 11px}
+.card .nm{display:block;font-size:12.5px;font-weight:600;line-height:1.3;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .br{display:block;font-size:10px;color:var(--ink-2);margin-top:2px}
+.card .row{display:flex;justify-content:space-between;align-items:baseline;margin-top:6px}
+.card .row b{font-size:13px;font-weight:700}
+.card .row em{font-size:10.5px;font-style:normal;font-weight:600}
+
+/* ===== 行情 / 心愿 / 我的 ===== */
+.page{padding:0 16px 20px}
+.panel{
+  background:#fff;border-radius:15px;padding:16px;
+  box-shadow:0 3px 14px rgba(150,110,75,.11);
+  margin-bottom:12px;
+}
+.panel h3{font-size:13px;font-weight:600;margin-bottom:12px;display:flex;justify-content:space-between;align-items:baseline}
+.panel h3 span{font-size:10.5px;color:var(--ink-2);font-weight:400}
+.bignum{font-size:27px;font-weight:700;letter-spacing:-.5px}
+.subline{font-size:11.5px;color:var(--ink-2);margin-top:5px}
+.bar{display:flex;align-items:center;gap:9px;margin:9px 0;font-size:11.5px}
+.bar .lb{width:52px;color:var(--ink-2)}
+.bar .tr{flex:1;height:8px;background:#f4eade;border-radius:5px;overflow:hidden}
+.bar .fl{height:100%;border-radius:5px;background:linear-gradient(90deg,#f6bcca,#ec97ae)}
+.bar .vl{width:62px;text-align:right;color:var(--ink-2)}
+.rows{background:#fff;border-radius:15px;overflow:hidden;box-shadow:0 3px 14px rgba(150,110,75,.11)}
+.row-i{
+  display:flex;justify-content:space-between;align-items:center;
+  width:100%;border:none;background:none;font-family:inherit;cursor:pointer;
+  padding:14px 16px;font-size:13px;color:var(--ink);
+  border-bottom:1px solid #f6ece0;text-align:left;
+}
+.row-i:last-child{border-bottom:none}
+.row-i.danger{color:var(--up)}
+.hint{font-size:10.5px;color:var(--ink-2);line-height:1.8;padding:14px 16px}
+.empty{text-align:center;color:#b7a390;font-size:12px;padding:46px 0}
+
+/* ===== 底部导航 ===== */
+.tabbar{
+  position:absolute;left:0;right:0;bottom:0;
+  display:flex;align-items:flex-end;justify-content:space-around;
+  background:rgba(255,252,247,.97);
+  backdrop-filter:blur(10px);
+  border-top:1px solid var(--line);
+  padding:7px 6px calc(9px + env(safe-area-inset-bottom));
+  z-index:30;
+}
+.tabbar .b{
+  border:none;background:none;font-family:inherit;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+  font-size:9.5px;color:#b9a594;flex:1;padding:2px 0;
+}
+.tabbar .b .ic{font-size:17px;line-height:1}
+.tabbar .b.on{color:var(--pink-2);font-weight:600}
+.tabbar .mid{
+  flex:0 0 auto;width:52px;height:52px;border-radius:50%;
+  background:linear-gradient(180deg,#f7b6c8,#e98aa6);
+  color:#fff;font-size:26px;font-weight:300;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 5px 14px rgba(233,138,166,.48);
+  margin-bottom:5px;
+  border:none;cursor:pointer;
+  font-family:inherit;
+}
+
+/* ===== 弹窗 ===== */
+.sheet-wrap{position:absolute;inset:0;z-index:60;display:flex;align-items:flex-end}
+.sheet-wrap.hide{display:none}
+.mask{position:absolute;inset:0;background:rgba(62,44,30,.44)}
+.sheet{
+  position:relative;width:100%;
+  background:var(--cream);
+  border-radius:22px 22px 0 0;
+  padding:18px 18px calc(22px + env(safe-area-inset-bottom));
+  max-height:88%;overflow-y:auto;
+}
+.sheet h2{font-size:15px;font-weight:600;margin-bottom:14px}
+.fld{display:flex;flex-direction:column;gap:5px;margin-bottom:11px}
+.fld > span{font-size:11.5px;color:var(--ink-2)}
+.fld input,.fld select,.fld textarea{
+  border:1px solid var(--line);border-radius:10px;
+  padding:10px 12px;font-size:13.5px;font-family:inherit;
+  background:#fff;outline:none;color:var(--ink);
+}
+.fld input:focus,.fld textarea:focus{border-color:var(--pink)}
+.two{display:flex;gap:9px}
+.two .fld{flex:1}
+.up-row{display:flex;align-items:center;gap:9px}
+.up-btn{
+  border:1px solid var(--line);background:#fff;font-family:inherit;cursor:pointer;
+  font-size:12px;color:var(--ink);padding:9px 13px;border-radius:10px;
+}
+.prev{
+  width:52px;height:52px;border-radius:9px;flex:0 0 auto;
+  background:#f7ece0 center/contain no-repeat;
+  box-shadow:inset 0 0 0 1px var(--line);
+}
+.chk{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink);margin:4px 0 2px}
+.acts{display:flex;gap:9px;margin-top:14px}
+.acts button{
+  flex:1;border:none;font-family:inherit;cursor:pointer;
+  padding:12px;border-radius:11px;font-size:14px;
+}
+.acts .ok{background:linear-gradient(180deg,#f6b2c6,#eb92ac);color:#fff;font-weight:600}
+.acts .no{background:#f1e6d9;color:var(--ink)}
+.acts .del{flex:0 0 72px;background:#fbeaea;color:var(--up)}
+
+/* 详情 */
+.dhead{display:flex;gap:13px;margin-bottom:12px;align-items:center}
+.dhead .pic{
+  width:104px;height:120px;border-radius:12px;
+  background:linear-gradient(160deg,#fdf3ea,#f6e5d5);
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.dhead .pic img{max-width:92%;max-height:92%;object-fit:contain}
+.dhead .info{flex:1;min-width:0}
+.dhead .info .nm{display:block;font-size:15px;font-weight:700;line-height:1.3}
+.dline{display:block;font-size:11.5px;color:var(--ink-2);margin-top:5px}
+.dline b{color:var(--ink);font-weight:600}
+
+.hide{display:none !important}
+</style>
 </head>
 <body>
-  <div class="phone">
-    <!-- 顶部栏 -->
-    <header class="topbar">
-      <div class="topbar-left">
-        <h1 id="pageTitle">我的衣柜</h1>
-        <span class="sub" id="wardrobeCount">衣柜 0 · 心愿单 0</span>
+<div class="phone">
+
+  <!-- ===== 顶部 ===== -->
+  <div class="appbar">
+    <div class="ico">‹</div>
+    <h1>我的衣柜</h1>
+    <div class="ico">⋯</div>
+  </div>
+
+  <div class="tabrow">
+    <button class="t on" data-view="closet">衣柜<span class="n" id="cntOwned">0</span></button>
+    <button class="t" data-view="wish">心愿单<span class="n" id="cntWish">0</span></button>
+    <button class="t" data-view="stats">行情</button>
+    <div class="spacer"></div>
+  </div>
+
+  <div class="toolrow">
+    <div class="seg">
+      <button class="on" id="segCloset">衣柜</button>
+      <button id="segList">列表</button>
+    </div>
+    <button class="btn-add" id="btnAdd">＋ 添加宝贝</button>
+  </div>
+
+  <!-- ===== 市值卡 ===== -->
+  <div class="scroll">
+  <div class="value-card">
+    <div class="left">
+      <span class="lbl">衣柜市值</span>
+      <span class="num" id="vTotal">¥0</span>
+      <span class="chg" id="vChg">—</span>
+    </div>
+    <div class="right">
+      <span class="pnl">累计收益 <b id="vPnl">¥0</b></span>
+      <svg class="spark" id="spark" viewBox="0 0 108 38" preserveAspectRatio="none"></svg>
+    </div>
+  </div>
+
+  <!-- ===== 衣柜视图 ===== -->
+  <div id="viewCloset">
+    <div class="cabinet">
+      <div class="cabinet-inner">
+        <div class="rod-wrap"><div class="rod"></div></div>
+        <div class="rail" id="rail"></div>
+        <span class="zone-title">鞋 盒</span>
+        <div class="boxes" id="boxes"></div>
+        <span class="zone-title">展 示 格</span>
+        <div class="niches" id="niches"></div>
       </div>
-      <button class="btn-add-top" id="btnAddTop" title="添加宝贝">＋ 添加宝贝</button>
-    </header>
+    </div>
+    <div class="catfoot">
+      <button class="c" data-jump="accessory">发饰</button>
+      <button class="c" data-jump="shoe">鞋包</button>
+      <button class="c" data-jump="all">全部</button>
+    </div>
+  </div>
 
-    <!-- 统计卡片 -->
-    <section class="stats-card" id="statsCard">
-      <div class="stats-row">
-        <div class="stat">
-          <span class="stat-label">衣柜市值</span>
-          <span class="stat-value" id="statTotal">¥0.00</span>
-        </div>
-        <div class="stat">
-          <span class="stat-label">浮动盈亏</span>
-          <span class="stat-value" id="statProfit">¥0.00</span>
-        </div>
-        <div class="stat">
-          <span class="stat-label">收益率</span>
-          <span class="stat-value" id="statRate">0.0%</span>
-        </div>
-      </div>
-      <div class="chart-wrap">
-        <svg id="trendChart" viewBox="0 0 300 60" preserveAspectRatio="none"></svg>
-      </div>
-    </section>
+  <!-- ===== 列表视图 ===== -->
+  <div id="viewList" class="hide listview">
+    <div class="searchbar">
+      <span>🔍</span>
+      <input id="kw" type="search" placeholder="搜索款式 / 品牌 / 备注" />
+    </div>
+    <div class="chips" id="chips"></div>
+    <div class="grid" id="grid"></div>
+  </div>
 
-    <!-- 主内容区 -->
-    <main class="content" id="content">
-      <!-- 衣柜视图（JS 渲染） -->
-      <section id="viewCloset"></section>
-      <!-- 列表视图 -->
-      <section id="viewList" class="hidden">
-        <div class="toolbar">
-          <input type="search" id="searchInput" placeholder="搜索款式 / 品牌 / 备注" />
-        </div>
-        <div class="chips" id="filterChips"></div>
-        <div class="grid" id="listGrid"></div>
-      </section>
-      <!-- 行情视图 -->
-      <section id="viewStats" class="hidden"></section>
-      <!-- 心愿单视图 -->
-      <section id="viewWish" class="hidden"></section>
-      <!-- 我的视图 -->
-      <section id="viewMe" class="hidden"></section>
-    </main>
+  <!-- ===== 行情视图 ===== -->
+  <div id="viewStats" class="hide page"></div>
 
-    <!-- 底部导航 -->
-    <nav class="tabbar">
-      <button class="tab" data-tab="closet"><span class="tab-ico">🗄️</span><span>衣柜</span></button>
-      <button class="tab" data-tab="stats"><span class="tab-ico">📈</span><span>行情</span></button>
-      <button class="tab tab-center" id="btnFab" title="添加宝贝"><span class="fab">＋</span></button>
-      <button class="tab" data-tab="wish"><span class="tab-ico">🎀</span><span>心愿单</span></button>
-      <button class="tab" data-tab="me"><span class="tab-ico">👤</span><span>我的</span></button>
-    </nav>
+  <!-- ===== 心愿单 ===== -->
+  <div id="viewWish" class="hide page"></div>
 
-    <!-- 添加 / 编辑弹窗 -->
-    <div class="modal hidden" id="itemModal">
-      <div class="modal-mask" data-close></div>
-      <div class="modal-panel">
-        <h2 id="modalTitle">添加宝贝</h2>
-        <form id="itemForm">
-          <input type="hidden" id="fId" />
-          <label class="field">
-            <span>款式名称 *</span>
-            <input type="text" id="fName" required maxlength="30" placeholder="例如：粉雾甜心 OP" />
-          </label>
-          <label class="field">
-            <span>分类</span>
-            <select id="fCategory">
-              <option value="dress">裙子（挂衣杆）</option>
-              <option value="shoe">鞋包（鞋盒）</option>
-              <option value="accessory">配饰（格子）</option>
+  <!-- ===== 我的 ===== -->
+  <div id="viewMe" class="hide page"></div>
+  </div>
+
+  <!-- ===== 底部导航 ===== -->
+  <nav class="tabbar">
+    <button class="b on" data-go="closet"><span class="ic">🗄️</span><span>衣柜</span></button>
+    <button class="b" data-go="stats"><span class="ic">📈</span><span>行情</span></button>
+    <button class="mid" id="btnAdd2">＋</button>
+    <button class="b" data-go="wish"><span class="ic">🎀</span><span>心愿单</span></button>
+    <button class="b" data-go="me"><span class="ic">👤</span><span>我的</span></button>
+  </nav>
+
+  <!-- ===== 添加/编辑弹窗 ===== -->
+  <div class="sheet-wrap hide" id="editSheet">
+    <div class="mask" data-close="edit"></div>
+    <div class="sheet">
+      <h2 id="editTitle">添加宝贝</h2>
+      <form id="form">
+        <input type="hidden" id="fId" />
+        <label class="fld"><span>款式名称 *</span>
+          <input id="fName" required maxlength="30" placeholder="例如：粉雾甜心 OP" />
+        </label>
+        <div class="two">
+          <label class="fld"><span>分类</span>
+            <select id="fCat">
+              <option value="dress">裙子</option>
+              <option value="shoe">鞋包</option>
+              <option value="accessory">配饰</option>
               <option value="jk">JK / 制服</option>
               <option value="other">其他</option>
             </select>
           </label>
-          <div class="field-row">
-            <label class="field">
-              <span>购入价</span>
-              <input type="number" id="fBought" min="0" step="0.01" placeholder="0.00" />
-            </label>
-            <label class="field">
-              <span>当前估值</span>
-              <input type="number" id="fCurrent" min="0" step="0.01" placeholder="0.00" />
-            </label>
+          <label class="fld"><span>品牌 / 系列</span>
+            <input id="fBrand" maxlength="30" placeholder="选填" />
+          </label>
+        </div>
+        <div class="two">
+          <label class="fld"><span>购入价</span>
+            <input id="fCost" type="number" min="0" step="0.01" placeholder="0.00" />
+          </label>
+          <label class="fld"><span>当前估值</span>
+            <input id="fPrice" type="number" min="0" step="0.01" placeholder="0.00" />
+          </label>
+        </div>
+        <label class="fld"><span>图片</span>
+          <div class="up-row">
+            <input id="fFile" type="file" accept="image/*" hidden />
+            <button type="button" class="up-btn" id="btnPick">选择图片</button>
+            <div class="prev hide" id="prev"></div>
           </div>
-          <label class="field">
-            <span>品牌 / 系列</span>
-            <input type="text" id="fBrand" maxlength="30" placeholder="选填" />
-          </label>
-          <label class="field">
-            <span>图片（选填，本地上传或粘贴链接）</span>
-            <div class="upload-row">
-              <input type="file" id="fImageFile" accept="image/*" hidden />
-              <button type="button" class="btn-ghost upload-btn" id="btnPickImage">选择图片</button>
-              <img id="fImagePreview" class="img-preview hidden" alt="预览" />
-            </div>
-            <input type="url" id="fImage" placeholder="或粘贴图片链接" />
-          </label>
-          <label class="field">
-            <span>备注</span>
-            <textarea id="fNote" rows="2" maxlength="120" placeholder="尺码、尾款、状态……"></textarea>
-          </label>
-          <label class="field check">
-            <input type="checkbox" id="fWish" /> <span>加入心愿单（还没入手）</span>
-          </label>
-          <div class="modal-actions">
-            <button type="button" class="btn-ghost" data-close>取消</button>
-            <button type="submit" class="btn-primary">保存</button>
-          </div>
-        </form>
-      </div>
-    </div>
-
-    <!-- 宝贝详情弹窗 -->
-    <div class="modal hidden" id="detailModal">
-      <div class="modal-mask" data-close-detail></div>
-      <div class="modal-panel" id="detailPanel"></div>
+          <input id="fImg" placeholder="或粘贴图片链接" />
+        </label>
+        <label class="fld"><span>备注</span>
+          <textarea id="fNote" rows="2" maxlength="80" placeholder="尺码、尾款、状态…"></textarea>
+        </label>
+        <label class="chk"><input type="checkbox" id="fWish" /> 加入心愿单（还没入手）</label>
+        <div class="acts">
+          <button type="button" class="no" data-close="edit">取消</button>
+          <button type="submit" class="ok">保存</button>
+        </div>
+      </form>
     </div>
   </div>
 
-  <script src="app.js"></script>
+  <!-- ===== 详情弹窗 ===== -->
+  <div class="sheet-wrap hide" id="detailSheet">
+    <div class="mask" data-close="detail"></div>
+    <div class="sheet" id="detailBody"></div>
+  </div>
+
+</div>
+
+<script>
+/* ================= 数据 ================= */
+const KEY='closet-items-v2', HKEY='closet-hist-v2';
+const IMG={
+  pink:'assets/dress1.png',
+  blue:'assets/dress2.png',
+  red:'assets/dress3.png'
+};
+const CAT={
+  dress:{n:'裙子',e:'👗'},
+  shoe:{n:'鞋包',e:'👠'},
+  accessory:{n:'配饰',e:'🎀'},
+  jk:{n:'JK/制服',e:'🎒'},
+  other:{n:'其他',e:'🧺'}
+};
+
+let items=load(), hist=loadHist();
+let view='closet', mode='closet', cat='all', kw='', pendingImg='';
+
+function uid(){return 'i'+Math.random().toString(36).slice(2,8)+Date.now().toString(36)}
+function num(v){return parseFloat(v)||0}
+function money(n){return '¥'+num(n).toLocaleString('zh-CN',{minimumFractionDigits:1,maximumFractionDigits:2})}
+
+function seed(){
+  return [
+    {id:uid(),name:'粉雾甜心 OP',brand:'花屿珍缘 · 粉',cat:'dress',cost:889,price:956.59,img:IMG.pink,note:'M 码',wish:false},
+    {id:uid(),name:'海盐气泡 JSK',brand:'海风社 · 蓝灰',cat:'dress',cost:428,price:512.4,img:IMG.blue,note:'',wish:false},
+    {id:uid(),name:'红白缎带 OP',brand:'莓果工坊 · 米白',cat:'dress',cost:518,price:486.8,img:IMG.red,note:'尾款已补',wish:false},
+    {id:uid(),name:'茶色玛丽珍',brand:'37 码',cat:'shoe',cost:259,price:239,img:'',note:'',wish:false},
+    {id:uid(),name:'蕾丝发箍',brand:'',cat:'accessory',cost:79,price:89,img:'',note:'',wish:false},
+    {id:uid(),name:'奶白衬衫',brand:'JK 制服',cat:'jk',cost:159,price:159,img:'',note:'',wish:true}
+  ];
+}
+function load(){
+  try{const r=localStorage.getItem(KEY);if(r)return JSON.parse(r)}catch(e){}
+  const s=seed();localStorage.setItem(KEY,JSON.stringify(s));return s;
+}
+function loadHist(){
+  try{const r=localStorage.getItem(HKEY);if(r)return JSON.parse(r)}catch(e){}
+  // 首次进入给一条示例走势，仅用于展示本地快照折线
+  const base=seed().filter(i=>!i.wish).reduce((a,i)=>a+num(i.price),0);
+  const demo=[0.9,0.94,0.92,0.97,0.96,0.99,1].map(k=>({at:Date.now()-0, v:Math.round(base*k*100)/100}));
+  localStorage.setItem(HKEY,JSON.stringify(demo));return demo;
+}
+function save(){localStorage.setItem(KEY,JSON.stringify(items))}
+function saveHist(){
+  const t=total(); const last=hist[hist.length-1];
+  if(!last||last.v!==t){hist.push({at:Date.now(),v:t});if(hist.length>24)hist.shift();localStorage.setItem(HKEY,JSON.stringify(hist))}
+}
+
+const owned=()=>items.filter(i=>!i.wish);
+const wished=()=>items.filter(i=>i.wish);
+const total=()=>owned().reduce((a,i)=>a+num(i.price),0);
+const cost=()=>owned().reduce((a,i)=>a+num(i.cost),0);
+const pnl=()=>total()-cost();
+const rate=()=>cost()>0?pnl()/cost()*100:0;
+const diff=i=>num(i.price)-num(i.cost);
+
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+
+/* ================= 渲染 ================= */
+function render(){
+  document.getElementById('cntOwned').textContent=owned().length;
+  document.getElementById('cntWish').textContent=wished().length;
+  const t=total(),p=pnl(),r=rate();
+  document.getElementById('vTotal').textContent=money(t);
+  const chg=document.getElementById('vChg');
+  chg.className='chg '+(r>=0?'up':'down');
+  chg.innerHTML='<span>'+(r>=0?'▲':'▼')+'</span><span>'+Math.abs(r).toFixed(1)+'%</span>';
+  const pn=document.getElementById('vPnl');
+  pn.textContent=(p>=0?'+':'')+money(p);
+  pn.className=p>=0?'up':'down';
+  spark();
+  drawCloset(); drawList(); drawStats(); drawWish(); drawMe(); switchView();
+}
+
+function spark(){
+  const svg=document.getElementById('spark');
+  const d=hist.map(h=>h.v); if(!d.length)d.push(total());
+  const w=108,h=38,pad=3;
+  const mn=Math.min.apply(null,d),mx=Math.max.apply(null,d),rg=(mx-mn)||1;
+  const X=i=>pad+(i*(w-pad*2))/Math.max(d.length-1,1);
+  const Y=v=>h-pad-((v-mn)/rg)*(h-pad*2);
+  const pts=d.map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1)).join(' ');
+  const col=d[d.length-1]>=d[0]?'#e888a4':'#4f8a63';
+  svg.innerHTML='<polyline points="'+pts+'" fill="none" stroke="'+col+'" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'
+    +'<circle cx="'+X(d.length-1).toFixed(1)+'" cy="'+Y(d[d.length-1]).toFixed(1)+'" r="2.4" fill="'+col+'"/>';
+}
+
+function hangerHTML(i){
+  const d=diff(i), col=d>=0?'up':'down';
+  const pic=i.img?'<img src="'+esc(i.img)+'" alt="" />':'<span class="ph">'+(CAT[i.cat]||CAT.other).e+'</span>';
+  return '<div class="hanger" data-id="'+i.id+'">'
+    +'<div class="hook"></div>'
+    +'<div class="dress">'+pic+'</div>'
+    +'<div class="tag">'
+      +'<span class="nm">'+esc(i.name)+'</span>'
+      +'<span class="p"><b>'+money(i.price)+'</b><em class="'+col+'">'+(d>=0?'+':'')+d.toFixed(1)+'</em></span>'
+      +(i.brand?'<span class="br">'+esc(i.brand)+'</span>':'')
+    +'</div></div>';
+}
+
+function drawCloset(){
+  const rail=document.getElementById('rail');
+  const dresses=owned().filter(i=>i.cat==='dress'||i.cat==='jk'||i.cat==='other');
+  rail.innerHTML=dresses.length
+    ? dresses.map(hangerHTML).join('')
+    : '<div class="rail-empty">挂衣杆还空着，点下方 ＋ 加第一条裙子</div>';
+
+  const shoes=owned().filter(i=>i.cat==='shoe');
+  const boxes=document.getElementById('boxes');
+  boxes.innerHTML=[0,1,2].map(k=>{
+    const g=shoes.filter((_,n)=>n%3===k);
+    const inner=g.length
+      ? '<div class="box-drawer">'+g.map(i=>'<div class="mini" data-id="'+i.id+'">'+hangerHTML(i).replace('class="hanger"','class="hanger mini-in"')+'</div>').join('')+'</div>'
+      : '';
+    return '<button class="box" data-box="'+k+'"><span>鞋盒 '+(k+1)+'</span>'
+      +'<span class="cnt">'+(g.length?g.length+' 件':'空盒')+'</span></button>'
+      +'<div class="box-drawer hide" id="bd'+k+'">'+(g.length?g.map(i=>'<div class="mini" data-id="'+i.id+'"><div class="tag"><span class="nm">'+esc(i.name)+'</span><span class="p"><b>'+money(i.price)+'</b></span></div></div>').join(''):'')+'</div>';
+  }).join('');
+
+  const acc=owned().filter(i=>i.cat==='accessory');
+  document.getElementById('niches').innerHTML=[0,1,2].map(k=>{
+    const g=acc.filter((_,n)=>n%3===k);
+    if(!g.length) return '<div class="niche empty"><span class="em">🎀</span></div>';
+    return '<div class="niche" data-id="'+g[0].id+'"><div class="in">'+g.slice(0,3).map(i=>'<span>'+esc(i.name)+'</span>').join('<br/>')+'</div></div>';
+  }).join('');
+}
+
+function drawList(){
+  const chips=document.getElementById('chips');
+  const cats=[['all','全部']].concat(Object.keys(CAT).map(c=>[c,CAT[c].n]));
+  chips.innerHTML=cats.map(c=>'<button class="chip '+(cat===c[0]?'on':'')+'" data-cat="'+c[0]+'">'+c[1]+'</button>').join('');
+  const list=owned().filter(i=>{
+    const okCat=cat==='all'||i.cat===cat;
+    const txt=(i.name+i.brand+i.note).toLowerCase();
+    return okCat&&(!kw||txt.indexOf(kw.toLowerCase())>=0);
+  });
+  const g=document.getElementById('grid');
+  if(!list.length){g.innerHTML='<div class="empty" style="grid-column:1/-1">没有匹配的宝贝</div>';return}
+  g.innerHTML=list.map(i=>{
+    const d=diff(i),col=d>=0?'up':'down';
+    const pic=i.img?'<img src="'+esc(i.img)+'" alt="" />':'<span>'+(CAT[i.cat]||CAT.other).e+'</span>';
+    return '<div class="card" data-id="'+i.id+'">'
+      +'<div class="cover">'+pic+'</div>'
+      +'<div class="body"><span class="nm">'+esc(i.name)+'</span>'
+      +'<span class="br">'+(CAT[i.cat]||CAT.other).n+(i.brand?' · '+esc(i.brand):'')+'</span>'
+      +'<span class="row"><b>'+money(i.price)+'</b><em class="'+col+'">'+(d>=0?'+':'')+d.toFixed(1)+'</em></span></div></div>';
+  }).join('');
+}
+
+function drawStats(){
+  const v=document.getElementById('viewStats');
+  const byCat=Object.keys(CAT).map(c=>({c,list:owned().filter(i=>i.cat===c)})).filter(g=>g.list.length);
+  const bars=byCat.map(g=>{
+    const val=g.list.reduce((a,i)=>a+num(i.price),0);
+    const pct=total()>0?val/total()*100:0;
+    return '<div class="bar"><span class="lb">'+CAT[g.c].n+'</span>'
+      +'<div class="tr"><div class="fl" style="width:'+pct.toFixed(1)+'%"></div></div>'
+      +'<span class="vl">'+money(val)+'</span></div>';
+  }).join('')||'<div class="empty">衣柜还没有宝贝</div>';
+
+  const ranked=owned().slice().sort((a,b)=>num(b.price)-num(a.price)).slice(0,3)
+    .map((i,n)=>'<div class="bar"><span class="lb">'+(n+1)+'. '+(CAT[i.cat]||CAT.other).n+'</span>'
+      +'<div class="tr"><div class="fl" style="width:'+(total()>0?num(i.price)/total()*100:0).toFixed(1)+'%"></div></div>'
+      +'<span class="vl">'+money(i.price)+'</span></div>').join('');
+
+  v.innerHTML='<div class="panel"><h3>持仓总览<span>'+owned().length+' 件</span></h3>'
+    +'<div class="bignum">'+money(total())+'</div>'
+    +'<div class="subline">购入成本 '+money(cost())+' · 浮动盈亏 <b class="'+(pnl()>=0?'up':'down')+'">'+(pnl()>=0?'+':'')+money(pnl())+'</b>（'+(rate()>=0?'+':'')+rate().toFixed(1)+'%）</div></div>'
+    +'<div class="panel"><h3>分类占比</h3>'+bars+'</div>'
+    +'<div class="panel"><h3>最贵的三件</h3>'+(ranked||'<div class="empty">—</div>')+'</div>'
+    +'<div class="panel"><h3>市值走势<span>本地快照</span></h3><svg viewBox="0 0 300 80" preserveAspectRatio="none" style="width:100%;height:80px">'+bigLine()+'</svg></div>';
+}
+
+function bigLine(){
+  const d=hist.map(h=>h.v); if(!d.length) return '';
+  const w=300,h=80,pad=5;
+  const mn=Math.min.apply(null,d),mx=Math.max.apply(null,d),rg=(mx-mn)||1;
+  const X=i=>pad+(i*(w-pad*2))/Math.max(d.length-1,1);
+  const Y=v=>h-pad-((v-mn)/rg)*(h-pad*2);
+  const pts=d.map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1)).join(' ');
+  return '<polyline points="'+pts+'" fill="none" stroke="#e888a4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>';
+}
+
+function drawWish(){
+  const v=document.getElementById('viewWish');
+  const list=wished();
+  if(!list.length){v.innerHTML='<div class="empty">心愿单是空的，看到喜欢的先记下</div>';return}
+  v.innerHTML='<div class="grid">'+list.map(i=>{
+    const pic=i.img?'<img src="'+esc(i.img)+'" alt="" />':'<span>'+(CAT[i.cat]||CAT.other).e+'</span>';
+    return '<div class="card" data-id="'+i.id+'"><div class="cover">'+pic+'</div>'
+      +'<div class="body"><span class="nm">'+esc(i.name)+'</span>'
+      +'<span class="br">'+(CAT[i.cat]||CAT.other).n+(i.brand?' · '+esc(i.brand):'')+'</span>'
+      +'<span class="row"><b>'+(num(i.price)?money(i.price):'待定')+'</b></span></div></div>';
+  }).join('')+'</div>';
+}
+
+function drawMe(){
+  document.getElementById('viewMe').innerHTML=
+    '<div class="rows">'
+    +'<button class="row-i" id="mExport"><span>导出数据（JSON）</span><span>›</span></button>'
+    +'<button class="row-i" id="mSeed"><span>恢复示例数据</span><span>›</span></button>'
+    +'<button class="row-i danger" id="mClear"><span>清空全部数据</span><span>›</span></button>'
+    +'</div>'
+    +'<div class="hint">所有数据只保存在当前浏览器本地，不会上传服务器。行情估值仅为个人记账参考，不代表实际可售价格。</div>';
+  document.getElementById('mExport').onclick=()=>{
+    const b=new Blob([JSON.stringify(items,null,2)],{type:'application/json'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='closet.json';a.click();
+  };
+  document.getElementById('mSeed').onclick=()=>{items=seed();save();saveHist();render()};
+  document.getElementById('mClear').onclick=()=>{
+    if(!confirm('确定清空全部宝贝和走势？不可恢复。'))return;
+    items=[];hist=[];localStorage.removeItem(KEY);localStorage.removeItem(HKEY);render();
+  };
+}
+
+function switchView(){
+  ['Closet','List','Stats','Wish','Me'].forEach(n=>{
+    const isCur = view==='stats'?'Stats':view==='wish'?'Wish':view==='me'?'Me':(mode==='list'?'List':'Closet');
+    const el=document.getElementById('view'+n);
+    if(el) el.classList.toggle('hide', n!==isCur);
+  });
+  document.querySelectorAll('[data-go]').forEach(b=>b.classList.toggle('on',b.dataset.go===view));
+  document.querySelectorAll('.tabrow .t').forEach(b=>b.classList.toggle('on',b.dataset.view===view));
+  document.getElementById('segCloset').classList.toggle('on',mode==='closet');
+  document.getElementById('segList').classList.toggle('on',mode==='list');
+}
+
+/* ================= 弹窗 ================= */
+function openEdit(it){
+  document.getElementById('editTitle').textContent=it?'编辑宝贝':'添加宝贝';
+  document.getElementById('fId').value=it?it.id:'';
+  document.getElementById('fName').value=it?it.name:'';
+  document.getElementById('fCat').value=it?it.cat:'dress';
+  document.getElementById('fBrand').value=it?it.brand:'';
+  document.getElementById('fCost').value=it?it.cost:'';
+  document.getElementById('fPrice').value=it?it.price:'';
+  document.getElementById('fImg').value=(it&&it.img&&it.img.indexOf('data:')!==0)?it.img:'';
+  document.getElementById('fNote').value=it?it.note:'';
+  document.getElementById('fWish').checked=it?!!it.wish:false;
+  pendingImg=it?(it.img||''):'';
+  const p=document.getElementById('prev');
+  if(pendingImg){p.style.backgroundImage='url("'+pendingImg+'")';p.classList.remove('hide')}
+  else{p.style.backgroundImage='';p.classList.add('hide')}
+  document.getElementById('editSheet').classList.remove('hide');
+}
+function closeEdit(){document.getElementById('editSheet').classList.add('hide')}
+
+function openDetail(id){
+  const i=items.find(x=>x.id===id); if(!i)return;
+  const d=diff(i),col=d>=0?'up':'down';
+  const pic=i.img?'<img src="'+esc(i.img)+'" alt="" />':'<span style="font-size:34px;opacity:.45">'+(CAT[i.cat]||CAT.other).e+'</span>';
+  document.getElementById('detailBody').innerHTML=
+    '<div class="dhead"><div class="pic">'+pic+'</div><div class="info">'
+    +'<span class="nm">'+esc(i.name)+'</span>'
+    +'<span class="dline">分类：'+(CAT[i.cat]||CAT.other).n+'</span>'
+    +'<span class="dline">品牌：'+(i.brand?esc(i.brand):'未填')+'</span>'
+    +'<span class="dline">购入价：<b>'+money(i.cost)+'</b></span>'
+    +'<span class="dline">当前估值：<b>'+money(i.price)+'</b> <em class="'+col+'" style="font-style:normal">('+(d>=0?'+':'')+d.toFixed(1)+')</em></span>'
+    +(i.note?'<span class="dline">备注：'+esc(i.note)+'</span>':'')
+    +'</div></div>'
+    +'<div class="acts">'
+    +'<button class="no" id="dEdit">编辑</button>'
+    +'<button class="ok" id="dMove">'+(i.wish?'移入衣柜':'加入心愿单')+'</button>'
+    +'<button class="del" id="dDel">删除</button>'
+    +'</div>';
+  document.getElementById('detailSheet').classList.remove('hide');
+  document.getElementById('dEdit').onclick=()=>{document.getElementById('detailSheet').classList.add('hide');openEdit(i)};
+  document.getElementById('dMove').onclick=()=>{i.wish=!i.wish;save();saveHist();document.getElementById('detailSheet').classList.add('hide');render()};
+  document.getElementById('dDel').onclick=()=>{
+    if(!confirm('删除「'+i.name+'」？'))return;
+    items=items.filter(x=>x.id!==id);save();saveHist();
+    document.getElementById('detailSheet').classList.add('hide');render();
+  };
+}
+
+/* ================= 事件 ================= */
+document.getElementById('btnAdd').onclick=()=>openEdit(null);
+document.getElementById('btnAdd2').onclick=()=>openEdit(null);
+
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{view=b.dataset.view;switchView()});
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{view=b.dataset.go;switchView()});
+document.getElementById('segCloset').onclick=()=>{mode='closet';if(view!=='closet'&&view!=='stats'&&view!=='wish'&&view!=='me')view='closet';switchView()};
+document.getElementById('segList').onclick=()=>{mode='list';if(view!=='closet'&&view!=='stats'&&view!=='wish'&&view!=='me')view='closet';view='closet';switchView()};
+
+document.getElementById('kw').oninput=e=>{kw=e.target.value;drawList()};
+
+document.body.addEventListener('click',e=>{
+  const chip=e.target.closest('#chips .chip');
+  if(chip){cat=chip.dataset.cat;drawList();return}
+  const box=e.target.closest('[data-box]');
+  if(box){const d=document.getElementById('bd'+box.dataset.box);if(d){d.classList.toggle('hide');box.classList.toggle('open')}return}
+  const jump=e.target.closest('[data-jump]');
+  if(jump){const c=jump.dataset.jump;mode='list';view='closet';cat=(c==='all'?'all':c);drawList();switchView();return}
+  const item=e.target.closest('[data-id]');
+  if(item){openDetail(item.dataset.id);return}
+  const cl=e.target.closest('[data-close]');
+  if(cl){cl.dataset.close==='edit'?closeEdit():document.getElementById('detailSheet').classList.add('hide')}
+});
+
+document.getElementById('btnPick').onclick=()=>document.getElementById('fFile').click();
+document.getElementById('fFile').onchange=e=>{
+  const f=e.target.files&&e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{
+    const im=new Image();
+    im.onload=()=>{
+      const sc=Math.min(1,420/im.width);
+      const cv=document.createElement('canvas');
+      cv.width=Math.round(im.width*sc);cv.height=Math.round(im.height*sc);
+      cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
+      pendingImg=cv.toDataURL('image/jpeg',.86);
+      const p=document.getElementById('prev');
+      p.style.backgroundImage='url("'+pendingImg+'")';p.classList.remove('hide');
+      document.getElementById('fImg').value='';
+    };
+    im.src=r.result;
+  };
+  r.readAsDataURL(f);
+};
+
+document.getElementById('form').onsubmit=e=>{
+  e.preventDefault();
+  const id=document.getElementById('fId').value;
+  const data={
+    name:document.getElementById('fName').value.trim(),
+    cat:document.getElementById('fCat').value,
+    brand:document.getElementById('fBrand').value.trim(),
+    cost:num(document.getElementById('fCost').value),
+    price:num(document.getElementById('fPrice').value),
+    img:pendingImg||document.getElementById('fImg').value.trim(),
+    note:document.getElementById('fNote').value.trim(),
+    wish:document.getElementById('fWish').checked
+  };
+  if(!data.name)return;
+  if(id){const k=items.findIndex(x=>x.id===id);if(k>=0)items[k]=Object.assign({},items[k],data)}
+  else items.push(Object.assign({id:uid()},data));
+  save();saveHist();closeEdit();render();
+};
+
+render();
+</script>
 </body>
 </html>
