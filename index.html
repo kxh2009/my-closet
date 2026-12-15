@@ -103,8 +103,13 @@
             <input type="text" id="fBrand" maxlength="30" placeholder="选填" />
           </label>
           <label class="field">
-            <span>图片链接（选填）</span>
-            <input type="url" id="fImage" placeholder="留空则用默认占位" />
+            <span>图片（选填，本地上传或粘贴链接）</span>
+            <div class="upload-row">
+              <input type="file" id="fImageFile" accept="image/*" hidden />
+              <button type="button" class="btn-ghost upload-btn" id="btnPickImage">选择图片</button>
+              <img id="fImagePreview" class="img-preview hidden" alt="预览" />
+            </div>
+            <input type="url" id="fImage" placeholder="或粘贴图片链接" />
           </label>
           <label class="field">
             <span>备注</span>

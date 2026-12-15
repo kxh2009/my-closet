@@ -319,6 +319,10 @@ body {
 .field-row { display: flex; gap: 10px; }
 .field-row .field { flex: 1; }
 .field.check { flex-direction: row; align-items: center; gap: 8px; }
+.upload-row { display: flex; align-items: center; gap: 10px; }
+.upload-btn { flex: 0 0 auto; padding: 9px 14px; }
+.img-preview { width: 56px; height: 56px; border-radius: 10px; object-fit: cover; }
+.img-preview.hidden { display: none; }
 .modal-actions { display: flex; gap: 10px; margin-top: 16px; }
 .btn-primary, .btn-ghost {
   flex: 1;
