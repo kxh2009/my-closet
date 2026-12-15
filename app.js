@@ -16,6 +16,7 @@ let history = loadHistory();
 let currentTab = 'closet';
 let filterCategory = 'all';
 let keyword = '';
+let pendingImage = '';
 
 /* ---------- 数据 ---------- */
 
@@ -28,6 +29,7 @@ function seedItems() {
     { id: uid(), name: '茶色玛丽珍', category: 'shoe', brand: '', boughtPrice: 259, currentPrice: 239, image: '', note: '37 码', wishlist: false, createdAt: now - 200000 },
     { id: uid(), name: '蕾丝发箍', category: 'accessory', brand: '', boughtPrice: 79, currentPrice: 89, image: '', note: '', wishlist: false, createdAt: now - 100000 },
     { id: uid(), name: '奶白衬衫 JK', category: 'jk', brand: '', boughtPrice: 159, currentPrice: 159, image: '', note: '心愿款', wishlist: true, createdAt: now - 50000 },
+    { id: uid(), name: '红白缎带蝴蝶结 OP', category: 'dress', brand: '', boughtPrice: 0, currentPrice: 0, image: '', note: '红白蕾丝多层裙 + 红色蝴蝶结 bnt 头饰 + 红玛丽珍鞋；双麻花辫。价格待补', wishlist: false, createdAt: now - 20000 },
   ];
 }
 
@@ -35,7 +37,7 @@ function load() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) return JSON.parse(raw);
-  } catch (e) { /* 损坏则重置 */ }
+  } catch (e) {}
   const seeded = seedItems();
   localStorage.setItem(STORAGE_KEY, JSON.stringify(seeded));
   return seeded;
@@ -45,7 +47,7 @@ function loadHistory() {
   try {
     const raw = localStorage.getItem(HISTORY_KEY);
     if (raw) return JSON.parse(raw);
-  } catch (e) { /* ignore */ }
+  } catch (e) {}
   return [];
 }
 
@@ -56,7 +58,6 @@ function save() {
 function pushHistory() {
   const total = totalValue();
   const last = history[history.length - 1];
-  // 同一天（或数值相同）只记一条，避免折线抖动
   if (!last || last.value !== total || Date.now() - last.at > 3600 * 1000) {
     history.push({ at: Date.now(), value: total });
     if (history.length > 30) history.shift();
@@ -104,10 +105,9 @@ function renderStats() {
   const total = totalValue();
   const p = profit();
   const rate = profitRate();
-  const totalEl = document.getElementById('statTotal');
+  document.getElementById('statTotal').textContent = fmt(total);
   const profitEl = document.getElementById('statProfit');
   const rateEl = document.getElementById('statRate');
-  totalEl.textContent = fmt(total);
   profitEl.textContent = (p >= 0 ? '+' : '') + fmt(p);
   profitEl.className = 'stat-value ' + (p >= 0 ? 'profit-up' : 'profit-down');
   rateEl.textContent = (rate >= 0 ? '+' : '') + rate.toFixed(1) + '%';
@@ -299,7 +299,6 @@ function renderStatsPage() {
       <div class="chart-wrap"><svg id="trendChartBig" viewBox="0 0 300 80" preserveAspectRatio="none"></svg></div>
     </div>`;
 
-  // 大折线
   const data = history.map(h => h.value);
   if (data.length) {
     const svg = document.getElementById('trendChartBig');
@@ -390,6 +389,15 @@ function openModal(item) {
   document.getElementById('fImage').value = item ? item.image : '';
   document.getElementById('fNote').value = item ? item.note : '';
   document.getElementById('fWish').checked = item ? !!item.wishlist : false;
+  pendingImage = item ? (item.image || '') : '';
+  const preview = document.getElementById('fImagePreview');
+  if (pendingImage) {
+    preview.src = pendingImage;
+    preview.classList.remove('hidden');
+  } else {
+    preview.removeAttribute('src');
+    preview.classList.add('hidden');
+  }
   document.getElementById('itemModal').classList.remove('hidden');
 }
 
@@ -460,6 +468,33 @@ document.getElementById('searchInput').addEventListener('input', e => {
   renderList();
 });
 
+document.getElementById('btnPickImage').addEventListener('click', () => {
+  document.getElementById('fImageFile').click();
+});
+document.getElementById('fImageFile').addEventListener('change', e => {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      const maxW = 400;
+      const scale = Math.min(1, maxW / img.width);
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+      pendingImage = canvas.toDataURL('image/jpeg', 0.85);
+      const preview = document.getElementById('fImagePreview');
+      preview.src = pendingImage;
+      preview.classList.remove('hidden');
+      document.getElementById('fImage').value = '';
+    };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+});
+
 document.getElementById('itemForm').addEventListener('submit', e => {
   e.preventDefault();
   const id = document.getElementById('fId').value;
@@ -469,7 +504,7 @@ document.getElementById('itemForm').addEventListener('submit', e => {
     boughtPrice: num(document.getElementById('fBought').value),
     currentPrice: num(document.getElementById('fCurrent').value),
     brand: document.getElementById('fBrand').value.trim(),
-    image: document.getElementById('fImage').value.trim(),
+    image: pendingImage || document.getElementById('fImage').value.trim(),
     note: document.getElementById('fNote').value.trim(),
     wishlist: document.getElementById('fWish').checked,
   };
@@ -489,11 +524,13 @@ document.querySelector('[data-close-detail]').addEventListener('click', closeDet
 /* ---------- 工具 ---------- */
 
 function esc(str) {
-  return String(str ?? '').replace(/[&<>'"]/g, s => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
-  }[s]));
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
 
-/* 首次进入记一条快照 */
 pushHistory();
 render();
